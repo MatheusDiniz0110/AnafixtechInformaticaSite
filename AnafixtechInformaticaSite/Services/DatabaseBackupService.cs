@@ -5,7 +5,6 @@ using CsvHelper;
 using CsvHelper.Configuration;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
-using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Globalization;
 using System.Reflection;
@@ -1116,13 +1115,13 @@ namespace AnafixtechInformaticaSite.Services
 
             if (tipo == typeof(string))
             {
-                var obrigatorio = propriedade.GetCustomAttribute<RequiredAttribute>() is not null;
-
+                // O CSV não distingue NULL de texto vazio: a exportação grava os dois como
+                // campo vazio. Como o banco aceita texto vazio em colunas marcadas com
+                // [Required] (por exemplo Services.Status nos registros antigos), tratar
+                // vazio como "campo obrigatório ausente" faria o próprio backup do sistema
+                // ser recusado na restauração.
                 if (valor.Length == 0)
                 {
-                    if (obrigatorio)
-                        throw new BackupInvalidoException($"{contexto}: campo obrigatório.");
-
                     var nulabilidade = new NullabilityInfoContext().Create(propriedade);
                     return nulabilidade.WriteState == NullabilityState.Nullable ? null : string.Empty;
                 }

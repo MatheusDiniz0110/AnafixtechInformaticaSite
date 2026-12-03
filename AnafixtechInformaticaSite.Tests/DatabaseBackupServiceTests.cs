@@ -137,6 +137,27 @@ public class DatabaseBackupServiceTests
     }
 
     [Fact]
+    public async Task Importar_DeveAceitarServicoComStatusVazio()
+    {
+        // O seed do catálogo grava Status vazio e o painel trata vazio como ativo.
+        // Restaurar o próprio backup não pode recusar esse valor.
+        using var origem = TestHelpers.NovoBanco();
+        origem.Users.Add(NovoAdmin());
+
+        var servico = NovoServico();
+        servico.Status = string.Empty;
+        origem.Services.Add(servico);
+        origem.SaveChanges();
+
+        await using var backup = await ExportarAsync(origem, comFotos: false);
+
+        using var destino = TestHelpers.NovoBanco();
+        await Servico(destino).ImportarAsync(backup);
+
+        Assert.Equal(string.Empty, Assert.Single(destino.Services).Status);
+    }
+
+    [Fact]
     public async Task Importar_DeveMesclarPorIdEPreservarRegistrosForaDoArquivo()
     {
         using var origem = TestHelpers.NovoBanco();
