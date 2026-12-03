@@ -1,0 +1,107 @@
+@model BancoDeDadosViewModel
+@{
+    // Usa a moldura das abas da dashboard.
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "Banco de dados";
+    // Destaca a aba "Banco de dados" no menu.
+    ViewData["Tab"] = "BancoDeDados";
+}
+
+@* ===== Explicação do que a página faz ===== *@
+<div class="db-card" style="margin-bottom:1rem;">
+    <h2>Backup e restauração</h2>
+    <p class="db-muted" style="margin:0 0 .6rem;">
+        O backup reúne todo o conteúdo do sistema em um único arquivo <strong>.csv</strong>:
+        ordens de serviço, financeiro, estoque, serviços, agenda, solicitações (com as fotos),
+        usuários, notificações, tickets e contas da empresa.
+    </p>
+    <p class="db-muted" style="margin:0;">
+        A restauração <strong>mescla por Id</strong>: registros com o mesmo Id são atualizados,
+        registros novos são inseridos e o que existe no banco mas não está no arquivo é mantido.
+        Nada é apagado. A importação é validada por inteiro antes de gravar e roda em uma transação.
+    </p>
+</div>
+
+@* ===== Aviso de importação (ex.: senha de contas sem a chave de criptografia) ===== *@
+@if (TempData["Avisos"] is string avisos && !string.IsNullOrWhiteSpace(avisos))
+{
+    <div class="db-alert db-alert--aviso" role="status" style="white-space:pre-line;">@avisos</div>
+}
+
+<div class="db-grid db-grid--2">
+
+    @* ---------- Exportar ---------- *@
+    <div class="db-card">
+        <h2>Baixar backup</h2>
+        <p class="db-muted" style="margin-top:0;">
+            O arquivo com fotos pode ficar grande (as imagens são gravadas em Base64).
+            Use a versão sem fotos quando precisar apenas dos dados.
+        </p>
+
+        <div class="db-inline">
+            <a class="db-btn db-btn--primary" asp-action="Exportar" asp-route-incluirFotos="true">
+                Baixar backup completo (com fotos)
+            </a>
+            <a class="db-btn" asp-action="Exportar" asp-route-incluirFotos="false">
+                Baixar backup sem fotos
+            </a>
+        </div>
+    </div>
+
+    @* ---------- Importar ---------- *@
+    <div class="db-card">
+        <h2>Restaurar backup</h2>
+        <form asp-action="Importar" method="post" enctype="multipart/form-data"
+              onsubmit="return confirm('Importar o arquivo agora? Os registros com o mesmo Id serão atualizados e os novos serão inseridos. Nada será apagado.');">
+            <div class="db-field" style="margin-bottom:.8rem;">
+                <label for="arquivo">Arquivo de backup (.csv)</label>
+                <input class="db-input" id="arquivo" name="arquivo" type="file"
+                       accept=".csv,text/csv" required />
+            </div>
+
+            <button class="db-btn db-btn--primary" type="submit">Importar backup</button>
+            <span class="db-muted" style="margin-left:.5rem;">Limite de 512 MB.</span>
+        </form>
+    </div>
+</div>
+
+@* ---------- Conteúdo atual, tabela por tabela ---------- *@
+<div class="db-card">
+    <div class="db-card-head">
+        <h2>Conteúdo atual</h2>
+        <span class="db-muted">@Model.TotalRegistros registro(s)</span>
+    </div>
+
+    <div class="db-table-wrap">
+        <table class="db-table">
+            <thead>
+                <tr>
+                    <th>Tabela</th>
+                    <th class="db-num">Registros</th>
+                    <th class="db-num">Baixar só esta tabela</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var tabela in Model.Tabelas)
+                {
+                    <tr>
+                        <td>
+                            <strong>@tabela.Rotulo</strong>
+                            <div class="db-muted">@tabela.Nome</div>
+                        </td>
+                        <td class="db-num">@tabela.Registros</td>
+                        <td class="db-num">
+                            <a class="db-btn db-btn--sm" asp-action="ExportarTabela" asp-route-tabela="@tabela.Nome">
+                                CSV
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <p class="db-muted" style="margin-bottom:0;">
+        O CSV de uma tabela serve apenas para conferência no Excel. Para restaurar, use o backup completo.
+    </p>
+</div>

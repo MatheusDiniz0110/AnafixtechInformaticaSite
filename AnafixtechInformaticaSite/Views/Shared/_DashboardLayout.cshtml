@@ -82,6 +82,11 @@
             <path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 8h18s-3-1-3-8" />
             <path d="M13.7 21a2 2 0 0 1-3.4 0" />
         </symbol>
+        <symbol id="icone-banco" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <ellipse cx="12" cy="5" rx="8" ry="3" />
+            <path d="M4 5v6c0 1.66 3.58 3 8 3s8-1.34 8-3V5" />
+            <path d="M4 11v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6" />
+        </symbol>
         <symbol id="icone-alerta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
             <path d="m12 3 9 17H3L12 3Z" />
             <path d="M12 9v5M12 17h.01" />
@@ -117,6 +122,11 @@
                 <svg class="db-icone" aria-hidden="true"><use href="#@aba.Icone"></use></svg> @aba.Rotulo
             </a>
         }
+
+        @* Aba de backup/restauração: fica em outro controller, por isso não entra na lista acima. *@
+        <a class="db-tab @(abaAtual == "BancoDeDados" ? "active" : "")" asp-controller="BancoDeDados" asp-action="Index">
+            <svg class="db-icone" aria-hidden="true"><use href="#icone-banco"></use></svg> Banco de dados
+        </a>
     </nav>
 
     @* Mensagem de sucesso (verde) guardada pelo controller com TempData["Ok"]; aparece uma única vez. *@

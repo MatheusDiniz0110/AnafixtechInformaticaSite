@@ -313,3 +313,65 @@ dotnet build AnafixtechInformaticaSite.slnx
 dotnet test AnafixtechInformaticaSite.slnx
 ```
 Os testes novos cobrem custo informado, custo ausente (sem preço e sem peça), lucro sobre recebido, sugestão pendente fora do recebido até a aprovação, lembrete aos 3 dias, ausência de lembrete antes disso, deduplicação, exposição do cálculo no detalhe da OS, atualização do contador do sino e ausência de dados pessoais no aviso. Nenhuma variável de ambiente ou configuração do Render foi alterada por esta fase.
+
+## 9. Backup e restauração do banco (aba "Banco de dados")
+
+A dashboard tem uma aba **Banco de dados** (`/BancoDeDados`), visível apenas para administradores.
+Ela baixa e restaura o conteúdo do sistema por um único arquivo `.csv`, sem precisar de shell no
+Render nem de `pg_dump`.
+
+### O que entra no backup
+
+Todas as tabelas de conteúdo: usuários, serviços, dados da página inicial, estoque, ordens de
+serviço, histórico de status, financeiro, sugestões de entrada, agenda, horários disponíveis,
+tickets, notificações, contas da empresa e solicitações. As fotos das solicitações vão no mesmo
+arquivo, em Base64, na seção de fotos (até 5 MB por foto).
+
+Ficam de fora as tabelas internas `__EFMigrationsHistory` e `DataProtectionKeys` (chaves de
+cookie/anti-forgery, que devem ser próprias de cada servidor).
+
+### Como baixar
+
+1. Abra **Dashboard > Banco de dados**.
+2. **Baixar backup completo (com fotos)** gera o arquivo para restauração.
+3. **Baixar backup sem fotos** gera um arquivo menor, útil quando as imagens não importam.
+4. Cada linha da tabela "Conteúdo atual" também tem um CSV individual só para conferência no
+   Excel. Esse CSV **não serve para importar**.
+
+O arquivo tem um cabeçalho com a versão do formato, as seções de cada tabela, um resumo de
+contagens, um checksum SHA-256 e o marcador final. Guarde-o em local seguro: ele contém dados de
+clientes e hashes de senha.
+
+### Como restaurar
+
+1. Abra **Dashboard > Banco de dados**.
+2. Em **Restaurar backup**, escolha o `.csv` e clique em **Importar backup** (limite de 512 MB).
+3. A importação valida o arquivo inteiro antes de gravar: formato, tipos, chaves estrangeiras,
+   fotos, checksum e a existência de pelo menos um administrador ativo com senha válida.
+4. Se algo estiver errado, **nada é alterado** e a tela mostra o motivo com a seção/linha.
+5. Se estiver tudo certo, a gravação acontece em uma transação e as sequências de Id do
+   PostgreSQL são ajustadas para o maior Id existente.
+
+A restauração **mescla por Id**:
+
+- Id que já existe no banco → os campos são atualizados;
+- Id novo → o registro é inserido preservando o Id;
+- registro que existe no banco e não está no arquivo → **permanece intacto**.
+
+Nada é apagado. Para trocar um registro, inclua o Id dele no arquivo; para manter, basta não
+incluí-lo.
+
+### Cuidados
+
+- **Senhas das contas da empresa:** são restauradas já criptografadas. Para que possam ser
+  abertas no servidor de destino, configure a **mesma** `Contas__ChaveCriptografia` do servidor
+  de origem. Sem a chave correta, a importação conclui e mostra um aviso; as senhas ficam
+  ilegíveis e precisam ser digitadas novamente.
+- **Senhas de usuários:** o CSV guarda apenas o hash PBKDF2. É possível restaurar o login sem
+  conhecer a senha original, mas não é possível recuperá-la em texto puro.
+- **Não é um `pg_dump`:** o backup cobre o conteúdo das tabelas, não o schema nem as migrations.
+  Para uma cópia completa do PostgreSQL (incluindo índices, extensões e histórico de migrations),
+  continue usando `pg_dump`/snapshot do provedor.
+- **Plano Free do Postgres:** o banco expira em 30 dias. Faça o backup pela dashboard antes do
+  vencimento e guarde o arquivo fora do Render.
+

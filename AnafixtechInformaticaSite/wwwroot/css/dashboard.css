@@ -149,6 +149,12 @@
     border-color: rgba(220, 38, 38, .35);
 }
 
+.db-alert--aviso {
+    color: #fcd34d;
+    background: rgba(245, 158, 11, .1);
+    border-color: rgba(245, 158, 11, .35);
+}
+
 /* ---------- Grades e cartões ---------- */
 .db-grid {
     display: grid;

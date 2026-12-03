@@ -94,6 +94,9 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 // em várias actions do DashboardController (ver Services/OsFinancialService.cs).
 builder.Services.AddScoped<OsFinancialService>();
 
+// Backup/restauração do banco em um único CSV (aba "Banco de dados" da dashboard).
+builder.Services.AddScoped<DatabaseBackupService>();
+
 // ---------------------------------------------------------------------------------------------
 // 3) Autenticação JWT
 // A chave de assinatura também é segredo: user secrets / variável Jwt__SecretKey.
