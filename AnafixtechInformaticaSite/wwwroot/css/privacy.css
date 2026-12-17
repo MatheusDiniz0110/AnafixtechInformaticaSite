@@ -27,7 +27,7 @@
 
 .privacy h1,
 .privacy h2 {
-    color: #fff;
+    color: var(--texto-principal);
     line-height: 1.25;
     margin: 0;
 }
@@ -71,8 +71,8 @@
     padding: 0;
     font-size: .78rem;
     font-weight: 700;
-    letter-spacing: .15em;
-    text-transform: uppercase;
+    letter-spacing: 0;
+    text-transform: none;
     color: var(--cobre-claro, #e0b072);
     background: transparent;
     border: 0;
@@ -148,8 +148,8 @@
     margin-bottom: .75rem;
     font-size: .78rem;
     font-weight: 700;
-    letter-spacing: .12em;
-    text-transform: uppercase;
+    letter-spacing: 0;
+    text-transform: none;
     color: var(--p-muted);
 }
 
@@ -211,7 +211,7 @@
 
 .privacy-section p,
 .privacy-section li {
-    color: #cbd5e1;
+    color: var(--texto-suave);
 }
 
 .privacy-section ul {
@@ -228,7 +228,7 @@
 }
 
 .privacy-section strong {
-    color: #f1f5f9;
+    color: var(--texto-principal);
 }
 
 .privacy-section > :last-child {
@@ -261,8 +261,8 @@
 .privacy-table-wrap th {
     font-size: .75rem;
     font-weight: 700;
-    letter-spacing: .1em;
-    text-transform: uppercase;
+    letter-spacing: 0;
+    text-transform: none;
     color: var(--p-muted);
     background: var(--p-input);
 }
@@ -273,7 +273,7 @@
 
 .privacy-table-wrap td:first-child {
     font-weight: 600;
-    color: #f1f5f9;
+    color: var(--texto-principal);
     white-space: nowrap;
 }
 
@@ -299,8 +299,8 @@
     display: block;
     font-size: .72rem;
     font-weight: 600;
-    letter-spacing: .12em;
-    text-transform: uppercase;
+    letter-spacing: 0;
+    text-transform: none;
     color: var(--p-muted);
 }
 

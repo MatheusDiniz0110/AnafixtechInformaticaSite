@@ -14,7 +14,7 @@
     left: 0;
     z-index: 1000;
     padding: 1rem 20px calc(1rem + env(safe-area-inset-bottom, 0px));
-    background: rgba(9, 12, 15, .96);
+    background: var(--bg-base);
     border-top: 1px solid var(--borda-forte, #3a464d);
     box-shadow: 0 -8px 30px rgba(0, 0, 0, .35);
     color: var(--texto-principal);
@@ -76,13 +76,13 @@
 }
 
 .cookie-btn--primario {
-    color: #11161a;
-    background: var(--cobre-claro, #e0b072);
-    border-color: var(--cobre-claro, #e0b072);
+    color: var(--marca-texto);
+    background: var(--marca);
+    border-color: var(--marca);
 }
 
 .cookie-btn--primario:hover {
-    background: var(--cobre, #c98a3c);
+    background: var(--marca-escura);
 }
 
 .cookie-btn--link {
@@ -106,7 +106,7 @@
     display: grid;
     place-items: center;
     padding: 20px;
-    background: rgba(0, 0, 0, .65);
+    background: rgba(10, 27, 61, .6);
 }
 
 .cookie-modal__caixa {

@@ -90,8 +90,8 @@
 .sobre__dados dt {
     font-size: .76rem;
     font-weight: 700;
-    letter-spacing: .08em;
-    text-transform: uppercase;
+    letter-spacing: 0;
+    text-transform: none;
     color: var(--texto-fraco);
 }
 
@@ -136,8 +136,8 @@
 .sobre__canais span {
     font-size: .76rem;
     font-weight: 700;
-    letter-spacing: .08em;
-    text-transform: uppercase;
+    letter-spacing: 0;
+    text-transform: none;
     color: var(--texto-fraco);
 }
 

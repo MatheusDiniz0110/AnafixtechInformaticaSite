@@ -47,6 +47,16 @@
                 <input id="busca-servicos" type="search" placeholder="Ex.: formatação, SSD, backup, teclado" autocomplete="off" />
             </div>
 
+            <div class="catalogo__ordem">
+                <label for="ordem-servicos">Ordenar</label>
+                <select id="ordem-servicos">
+                    <option value="categoria">Por categoria</option>
+                    <option value="menor-preco">Menor preço</option>
+                    <option value="maior-preco">Maior preço</option>
+                    <option value="nome">Nome (A a Z)</option>
+                </select>
+            </div>
+
             <div class="catalogo__filtros" id="filtro-tabs" role="group" aria-label="Filtrar por categoria">
                 <button type="button" class="filtro ativo" data-filtro="Todos" aria-pressed="true">
                     Todos <span>@servicos.Count</span>
@@ -78,6 +88,8 @@
 
                         <article class="servico"
                                  data-categoria="@servico.Class"
+                                 data-nome="@servico.Title"
+                                 data-preco="@(servico.Price > 0 ? servico.Price.ToString(System.Globalization.CultureInfo.InvariantCulture) : "")"
                                  data-busca="@((servico.Title + " " + servico.Description + " " + servico.Class + " " + detalhe.Inclui).ToLowerInvariant())">
                             <div class="servico__resumo">
                                 <div class="servico__texto">
@@ -110,6 +122,9 @@
                     }
                 </section>
             }
+
+            @* Recebe os serviços quando a ordem não é "por categoria" (preenchida por catalogo-servicos.js). *@
+            <div class="catalogo__plana" id="lista-plana" hidden></div>
         </div>
 
         <p class="catalogo__vazio" id="sem-resultados" hidden>

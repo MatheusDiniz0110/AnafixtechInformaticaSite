@@ -6,8 +6,7 @@
     font-size: .94rem;
     line-height: 1.6;
     color: var(--texto-suave);
-    background: var(--bg-elevado);
-    border-top: 1px solid var(--borda);
+    background: var(--bg-fundo);
 }
 
 .site-footer a {
@@ -53,16 +52,17 @@
     width: 100%;
     max-width: var(--largura);
     margin: 0 auto;
-    padding: 3rem 24px 2.5rem;
+    padding: 4rem 24px 3rem;
 }
 
 .site-footer__logo {
     display: inline-block;
     margin-bottom: .8rem;
     font-family: var(--fonte-titulo);
-    font-size: 1.5rem;
-    font-weight: 700;
-    letter-spacing: .02em;
+    font-size: 1.45rem;
+    font-weight: 800;
+    font-stretch: 112%;
+    letter-spacing: -.02em;
     color: var(--texto-principal) !important;
     text-decoration: none !important;
 }
@@ -82,15 +82,15 @@
     gap: .45rem;
     padding: .5rem .75rem;
     font-size: .88rem;
-    font-weight: 700;
-    color: var(--texto-principal) !important;
-    border: 1px solid var(--borda-forte);
+    font-weight: 600;
+    color: var(--marca-texto) !important;
+    background: var(--marca);
     border-radius: var(--raio);
 }
 
 .site-footer__zap:hover {
-    color: var(--cobre-claro) !important;
-    border-color: var(--cobre);
+    color: var(--marca-texto) !important;
+    background: var(--marca-escura);
     text-decoration: none;
 }
 
@@ -101,11 +101,11 @@
 
 .site-footer__col h2 {
     margin: 0 0 .85rem;
-    font-family: var(--fonte-texto);
-    font-size: .76rem;
+    font-family: var(--fonte-titulo);
+    font-size: 1rem;
     font-weight: 700;
-    letter-spacing: .13em;
-    text-transform: uppercase;
+    font-stretch: 108%;
+    letter-spacing: 0;
     color: var(--texto-principal);
 }
 
