@@ -1,8 +1,9 @@
 ﻿@{
-    ViewData["Title"] = "Assistência técnica de computador e notebook em Anápolis";
-    ViewData["Description"] = "Conserto de computador e notebook em Anápolis (GO). Diagnóstico na bancada, orçamento antes do reparo, backup e recuperação de dados. Garantia de 90 dias no serviço.";
+    ViewData["Title"] = "Sites e suporte em informática em Anápolis";
+    ViewData["Description"] = "Criação de sites para pequenos negócios e conserto de computador e notebook em Anápolis (GO). Orçamento antes do serviço.";
 
-    var zap = "https://wa.me/5562998877833?text=" + Uri.EscapeDataString("Olá! Preciso de um orçamento para meu equipamento.");
+    var zap = "https://wa.me/5562998877833?text=" + Uri.EscapeDataString("Olá! Gostaria de um orçamento.");
+    var zapSite = "https://wa.me/5562998877833?text=" + Uri.EscapeDataString("Olá! Gostaria de um orçamento de site.");
 
     var urlSite = $"{Context.Request.Scheme}://{Context.Request.Host}";
     var dadosEstruturados = new Dictionary<string, object?>
@@ -10,7 +11,7 @@
         ["@context"] = "https://schema.org",
         ["@type"] = "LocalBusiness",
         ["name"] = "AnaFixTech Informática",
-        ["description"] = "Assistência técnica de computadores e notebooks em Anápolis (GO): manutenção, formatação, backup, recuperação de dados e suporte.",
+        ["description"] = "Criação de sites e assistência técnica de computadores e notebooks em Anápolis (GO): manutenção, formatação, backup, recuperação de dados e suporte.",
         ["url"] = urlSite,
         ["telephone"] = "+5562998877833",
         ["email"] = "matheus.diniz.t@outlook.com",
@@ -36,16 +37,16 @@
 
 <section class="abertura">
     <div class="abertura__texto">
-        <span class="rotulo">Conserto e manutenção em Anápolis</span>
-        <h1>Computador e notebook:<br />diagnóstico antes do orçamento.</h1>
+        <span class="rotulo">Sites e informática em Anápolis</span>
+        <h1>Sites para o seu negócio e conserto para o seu computador.</h1>
         <p class="abertura__lead">
-            A AnaFixTech faz manutenção de computadores, instalação de sistemas, backup e recuperação de dados.
-            O equipamento é avaliado na bancada e você recebe o valor antes de qualquer reparo começar.
+            A AnaFixTech cria sites para pequenos negócios e faz manutenção de computadores e notebooks.
+            Você recebe o valor antes de o trabalho começar.
         </p>
         <div class="abertura__acoes">
             <a class="botao botao--whats" href="@zap" target="_blank" rel="noopener noreferrer">
                 <svg aria-hidden="true"><use href="#icone-whatsapp"></use></svg>
-                Chamar no WhatsApp
+                Pedir orçamento no WhatsApp
             </a>
             <a class="botao botao--linha" asp-controller="ServiceRequest" asp-action="Create">
                 Solicitar orçamento
@@ -117,6 +118,17 @@
             </div>
             <a class="grupo__link" asp-controller="Services" asp-action="Index" asp-route-categoria="Dados">
                 Ver serviços
+                <svg aria-hidden="true"><use href="#icone-seta"></use></svg>
+            </a>
+        </article>
+        <article class="grupo">
+            <span class="grupo__numero">04</span>
+            <div class="grupo__corpo">
+                <h3>Sites</h3>
+                <p>Página para apresentar sua empresa, mostrar serviços e receber contatos pelo WhatsApp.</p>
+            </div>
+            <a class="grupo__link" href="@zapSite" target="_blank" rel="noopener noreferrer">
+                Pedir orçamento de site
                 <svg aria-hidden="true"><use href="#icone-seta"></use></svg>
             </a>
         </article>
@@ -225,7 +237,11 @@
         </details>
         <details>
             <summary>O serviço tem garantia?</summary>
-            <p>Sim. Os serviços têm 90 dias de garantia para o problema identificado no atendimento.</p>
+            <p>Sim. Os consertos têm 90 dias de garantia para o problema identificado no atendimento.</p>
+        </details>
+        <details>
+            <summary>Vocês fazem sites?</summary>
+            <p>Sim, para pequenos negócios. Chame no WhatsApp e conte o que sua empresa faz e o que o site precisa mostrar.</p>
         </details>
         <details>
             <summary>Preciso criar conta para pedir orçamento?</summary>
@@ -237,7 +253,7 @@
 <section class="chamada">
     <div>
         <span class="rotulo">Orçamento</span>
-        <h2>Descreva o problema e receba o valor.</h2>
+        <h2>Conte o que você precisa e receba o valor.</h2>
         <p>
             Se preferir, mande uma mensagem no WhatsApp com o modelo do equipamento e o que está acontecendo.
             Quanto mais detalhes, mais rápido fica o diagnóstico.
