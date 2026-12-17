@@ -17,6 +17,9 @@ services:
     envVars:
       - key: ASPNETCORE_ENVIRONMENT
         value: Production
+      # Endereço público, sem barra final. A aplicação não sobe em produção sem ele.
+      - key: Site__BaseUrl
+        value: https://anafixtechinformaticasite.onrender.com
       - key: Database__MigrateOnStartup
         value: "true"
       - key: ConnectionStrings__DefaultConnection

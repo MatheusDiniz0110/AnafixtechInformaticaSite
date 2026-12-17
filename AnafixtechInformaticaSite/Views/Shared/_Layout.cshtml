@@ -1,7 +1,7 @@
 ﻿@{
     var zap = "https://wa.me/5562998877833?text=" + Uri.EscapeDataString("Olá! Preciso de um orçamento para meu equipamento.");
     // URL canônica vem da configuração (SiteUrl), não do Host enviado pelo navegador.
-    var urlPagina = SiteUrl.Url($"{Context.Request.Path}{Context.Request.QueryString}");
+    var urlPagina = SiteUrl.Url(Context.Request.Path.ToString());
     var titulo = ViewData["Title"] as string ?? "Assistência técnica em Anápolis";
     var descricao = ViewData["Description"] as string
         ?? "Assistência técnica de computadores e notebooks em Anápolis (GO). Diagnóstico, orçamento antes do reparo e garantia de 90 dias.";
