@@ -11,7 +11,10 @@ namespace AnafixtechInformaticaSite.Services
             var role = isAdmin ? "Admin" : "User";
 
             var tokenHandler = new JwtSecurityTokenHandler();
-            var key = System.Text.Encoding.ASCII.GetBytes(secretKey);
+
+            // Mesmo encoding usado na validação (Program.cs). Com ASCII, caracteres acentuados
+            // da chave viravam '?' e a assinatura podia divergir entre emissão e conferência.
+            var key = System.Text.Encoding.UTF8.GetBytes(secretKey);
 
             var tokenDescriptor = new SecurityTokenDescriptor
             {

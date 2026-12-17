@@ -5,6 +5,8 @@ using AnafixtechInformaticaSite.Services;              // TokenService e Passwor
 using Microsoft.AspNetCore.Mvc;                        // Controller, IActionResult...
 using Microsoft.EntityFrameworkCore;                   // FirstOrDefaultAsync
 using System.Collections.Concurrent;                   // ConcurrentDictionary (controle de tentativas)
+using System.Security.Cryptography;                    // CryptographicOperations (comparação em tempo constante)
+using System.Text;                                     // Encoding.UTF8
 
 namespace AnafixtechInformaticaSite.Controllers
 {
@@ -12,6 +14,11 @@ namespace AnafixtechInformaticaSite.Controllers
     {
         private readonly AppDbContext _context;
         private readonly IConfiguration _config;
+
+        // Texto único para e-mail ou usuário já existente. Assim o formulário não funciona
+        // como "consulta de cadastro" de outras pessoas.
+        private const string MensagemCadastroRecusado =
+            "Não foi possível concluir o cadastro. Confira os dados ou entre em contato.";
 
         public AccountController(AppDbContext context, IConfiguration config)
         {
@@ -123,13 +130,22 @@ namespace AnafixtechInformaticaSite.Controllers
         // =========================================================================================
 
         [HttpGet]
-        public IActionResult Login() => View();
+        public IActionResult Login(string? returnUrl = null)
+        {
+            // returnUrl vem do redirecionamento feito pelo JwtBearer quando a página está
+            // protegida. O POST valida com Url.IsLocalUrl antes de usar.
+            ViewData["ReturnUrl"] = returnUrl;
+            return View();
+        }
 
         [HttpPost, ValidateAntiForgeryToken]
-        public async Task<IActionResult> Login(LoginViewModel model)
+        public async Task<IActionResult> Login(LoginViewModel model, string? returnUrl = null)
         {
+            ViewData["ReturnUrl"] = returnUrl;
+
             if (!ModelState.IsValid) return View(model);
 
+            var senhaDigitada = model.Password ?? string.Empty;
             var email = (model.Email ?? string.Empty).Trim().ToLowerInvariant();
             var chave = ChaveTentativa(email);
 
@@ -166,23 +182,39 @@ namespace AnafixtechInformaticaSite.Controllers
 
             // ---------- Conferência da senha ----------
             bool senhaCorreta;
+            var atualizarHash = false;
 
             if (PasswordHasher.EhHash(usuario.Password))
             {
                 // Conta nova: compara com o hash.
-                senhaCorreta = PasswordHasher.Verificar(model.Password, usuario.Password);
+                senhaCorreta = PasswordHasher.Verificar(senhaDigitada, usuario.Password);
+
+                // Hash antigo (210.000 iterações): aproveita o login correto para subir para
+                // 600.000 sem pedir nova senha ao usuário.
+                if (senhaCorreta && PasswordHasher.PrecisaRehash(usuario.Password))
+                {
+                    atualizarHash = true;
+                }
             }
             else
             {
-                // Conta antiga: a senha ainda está em texto puro.
-                // Compara como antes e, se acertou, converte para hash na hora (migração automática).
-                senhaCorreta = string.Equals(usuario.Password, model.Password, StringComparison.Ordinal);
+                // Conta antiga: a senha ainda está em texto puro. A comparação em tempo constante
+                // evita vazar pelo tempo de resposta quantos caracteres acertaram. Na sequência
+                // desta fase essa conta será forçada a redefinir a senha e o fallback sairá.
+                var digitado = Encoding.UTF8.GetBytes(senhaDigitada);
+                var salvo = Encoding.UTF8.GetBytes(usuario.Password ?? string.Empty);
+                senhaCorreta = CryptographicOperations.FixedTimeEquals(digitado, salvo);
 
                 if (senhaCorreta)
                 {
-                    usuario.Password = PasswordHasher.Hash(model.Password);
-                    await _context.SaveChangesAsync();
+                    atualizarHash = true;
                 }
+            }
+
+            if (senhaCorreta && atualizarHash)
+            {
+                usuario.Password = PasswordHasher.Hash(senhaDigitada);
+                await _context.SaveChangesAsync();
             }
 
             if (!senhaCorreta)
@@ -217,6 +249,13 @@ namespace AnafixtechInformaticaSite.Controllers
                 Expires = DateTimeOffset.UtcNow.AddHours(2)
             });
 
+            // Volta para a página que originou o desafio, mas só se ela for local.
+            // Url.IsLocalUrl bloquea um returnUrl apontando para outro site (open redirect).
+            if (!string.IsNullOrWhiteSpace(returnUrl) && Url.IsLocalUrl(returnUrl))
+            {
+                return Redirect(returnUrl);
+            }
+
             // Administrador cai direto na dashboard; cliente comum volta para a home.
             return usuario.isAdmin
                 ? RedirectToAction("Index", "Dashboard")
@@ -249,7 +288,8 @@ namespace AnafixtechInformaticaSite.Controllers
                 .FirstOrDefaultAsync(u => u.Email.ToLower() == email);
             if (emailExistente != null)
             {
-                ModelState.AddModelError(string.Empty, "Este e-mail já está cadastrado.");
+                // Mensagem igual à de usuário duplicado: não revela quais e-mails estão cadastrados.
+                ModelState.AddModelError(string.Empty, MensagemCadastroRecusado);
                 return View(model);
             }
 
@@ -258,7 +298,7 @@ namespace AnafixtechInformaticaSite.Controllers
                 .FirstOrDefaultAsync(u => u.Username.ToLower() == model.Username.Trim().ToLower());
             if (usuarioExistente != null)
             {
-                ModelState.AddModelError(string.Empty, "Este nome de usuário já está em uso.");
+                ModelState.AddModelError(string.Empty, MensagemCadastroRecusado);
                 return View(model);
             }
 

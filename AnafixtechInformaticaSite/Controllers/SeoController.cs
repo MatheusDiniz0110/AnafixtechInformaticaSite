@@ -1,14 +1,14 @@
 // =============================================================================================
 // SeoController — serve o /sitemap.xml, que lista as páginas que devem ser indexadas.
 //
-// O sitemap é gerado pelo próprio site (e não é arquivo fixo) porque o endereço do domínio
-// só é conhecido em tempo de execução. Assim funciona igual em localhost, no domínio atual
-// e em qualquer domínio futuro, sem precisar editar nada.
+// O sitemap é gerado pelo próprio site, mas a base das URLs vem de Site:BaseUrl (configuração),
+// e não do cabeçalho Host da requisição. Isso evita que um Host falso polua os links indexados.
 //
 // O /robots.txt agora é um arquivo estático em wwwroot/robots.txt, servido pelo
 // app.UseStaticFiles() antes do routing; não deve haver action que capture essa rota.
 // =============================================================================================
 
+using AnafixtechInformaticaSite.Services;
 using Microsoft.AspNetCore.Mvc;
 using System.Xml.Linq;
 
@@ -16,8 +16,12 @@ namespace AnafixtechInformaticaSite.Controllers
 {
     public class SeoController : Controller
     {
-        // Monta a base do site (ex.: https://anafixtech.com.br) a partir da requisição.
-        private string UrlBase => $"{Request.Scheme}://{Request.Host}";
+        private readonly SiteUrlService _siteUrl;
+
+        public SeoController(SiteUrlService siteUrl)
+        {
+            _siteUrl = siteUrl;
+        }
 
         // -----------------------------------------------------------------------------------------
         // /sitemap.xml
@@ -47,7 +51,7 @@ namespace AnafixtechInformaticaSite.Controllers
                 new XElement(ns + "urlset",
                     caminhos.Select(caminho =>
                         new XElement(ns + "url",
-                            new XElement(ns + "loc", UrlBase + caminho)
+                            new XElement(ns + "loc", _siteUrl.Url(caminho))
                         )
                     )
                 )

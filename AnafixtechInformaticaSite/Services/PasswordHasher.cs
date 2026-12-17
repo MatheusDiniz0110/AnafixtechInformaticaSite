@@ -7,7 +7,10 @@
 //   ou qualquer backup perdido entregava a senha de todo mundo.
 //
 // Formato gravado no banco:
-//   pbkdf2-sha256$210000$<salt em Base64>$<hash em Base64>
+//   pbkdf2-sha256$600000$<salt em Base64>$<hash em Base64>
+//
+// Hashes antigos (210.000 iterações) continuam sendo aceitos e são atualizados para 600.000
+// no primeiro login correto — ver PrecisaRehash e AccountController.Login.
 //
 // O "salt" é um valor aleatório por usuário: duas pessoas com a mesma senha geram hashes
 // diferentes. O número de iterações deixa o cálculo lento de propósito, dificultando
@@ -24,8 +27,8 @@ namespace AnafixtechInformaticaSite.Services
         private const string Prefixo = "pbkdf2-sha256";
 
         // Custo do cálculo. Quanto maior, mais difícil o ataque e mais lento o login.
-        // 210.000 é um valor equilibrado para servidor pequeno (recomendação OWASP para SHA-256).
-        private const int Iteracoes = 210_000;
+        // 600.000 é a recomendação OWASP vigente (consulta em 24/11/2026) para PBKDF2-HMAC-SHA256.
+        private const int Iteracoes = 600_000;
 
         private const int TamanhoSalt = 16; // bytes aleatórios
         private const int TamanhoHash = 32; // 256 bits
@@ -51,6 +54,18 @@ namespace AnafixtechInformaticaSite.Services
         public static bool EhHash(string? guardado)
             => !string.IsNullOrWhiteSpace(guardado) && guardado.StartsWith(Prefixo + "$", StringComparison.Ordinal);
 
+        // Indica que o hash é válido, mas foi feito com menos iterações do que o custo atual.
+        // Texto puro NÃO é sinalizado aqui: essa conta precisa seguir o fluxo de redefinição.
+        public static bool PrecisaRehash(string? guardado)
+        {
+            if (!EhHash(guardado)) return false;
+
+            var partes = guardado!.Split('$');
+            return partes.Length == 4 &&
+                   int.TryParse(partes[1], out var iteracoes) &&
+                   iteracoes < Iteracoes;
+        }
+
         // Confere a senha digitada contra o hash guardado.
         // A comparação é feita em tempo constante para não vazar informação pelo tempo de resposta.
         public static bool Verificar(string senhaDigitada, string hashGuardado)
@@ -59,7 +74,7 @@ namespace AnafixtechInformaticaSite.Services
 
             // Formato inesperado: não tenta adivinhar, apenas recusa.
             var partes = hashGuardado.Split('$');
-            if (partes.Length != 4) return false;
+            if (partes.Length != 4 || partes[0] != Prefixo) return false;
 
             if (!int.TryParse(partes[1], out var iteracoes) || iteracoes <= 0) return false;
 

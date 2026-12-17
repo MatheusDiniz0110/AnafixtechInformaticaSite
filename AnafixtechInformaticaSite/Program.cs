@@ -6,8 +6,11 @@
 using AnafixtechInformaticaSite.Data;
 using AnafixtechInformaticaSite.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Npgsql;
@@ -16,12 +19,29 @@ using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Limite único para upload. Usado tanto pelo Kestrel quanto pelo ASP.NET (FormOptions),
+// para os dois não divergirem e o formulário não quebrar por um limite menor.
+const int limiteUploadBytes = 6 * 1024 * 1024; // 6 MB de imagem + folga para o multipart.
+
 // ---------------------------------------------------------------------------------------------
-// 0) Porta do serviço
+// 0) Kestrel e porta do serviço
 // Em produção (Render, por exemplo), a plataforma informa a porta na variável PORT e espera
 // que a aplicação escute em 0.0.0.0. Em desenvolvimento nada muda: o launchSettings continua
 // mandando nas portas 5290/7186.
+//
+// AddServerHeader=false evita anunciar "Kestrel" em toda resposta. Isso não é uma defesa por
+// si só, mas reduz informação gratuita para quem está procurando alvos fáceis.
 // ---------------------------------------------------------------------------------------------
+builder.WebHost.ConfigureKestrel(options =>
+{
+    options.AddServerHeader = false;
+
+    // Folga de 512 KB acima do arquivo para os campos e limites do multipart.
+    options.Limits.MaxRequestBodySize = limiteUploadBytes + (512 * 1024);
+    options.Limits.MaxRequestHeadersTotalSize = 32 * 1024;
+    options.Limits.MaxRequestLineSize = 8 * 1024;
+});
+
 var portaPublica = Environment.GetEnvironmentVariable("PORT");
 if (int.TryParse(portaPublica, out var porta))
 {
@@ -32,18 +52,33 @@ if (int.TryParse(portaPublica, out var porta))
 // ---------------------------------------------------------------------------------------------
 // 1) MVC (controllers + views)
 // ---------------------------------------------------------------------------------------------
-builder.Services.AddControllersWithViews();
+// Filtro global: todo POST/PUT/PATCH/DELETE precisa do token anti-falsificação.
+// Os formulários com asp-action geram o token automaticamente; controllers que já tinham
+// [AutoValidateAntiforgeryToken] continuam funcionando (o filtro repetido é inofensivo).
+builder.Services.AddControllersWithViews(options =>
+    options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
 
 // Criptografia das senhas guardadas na aba "Contas".
 // A chave é lida de "Contas:ChaveCriptografia" (variável de ambiente Contas__ChaveCriptografia).
 // Sem a chave, o cadastro de senha é recusado com uma mensagem clara — nunca gravamos texto puro.
 builder.Services.AddSingleton<AccountSecretProtector>();
 
+// Endereço público canônico do site (canonical, OG e sitemap). Em produção vem de configuração;
+// em desenvolvimento usa o Host da requisição apenas para facilitar o trabalho local.
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<SiteUrlService>();
+
+// As chaves de Data Protection (anti-forgery e cookies) ficam no banco. Sem isso, um redeploy
+// troca as chaves e desloga todo mundo / invalida formulários abertos.
+builder.Services.AddDataProtection()
+    .PersistKeysToDbContext<AppDbContext>()
+    .SetApplicationName("AnafixtechInformaticaSite");
+
 // Limite do tamanho de upload (foto do equipamento no formulário de solicitação).
 // O formulário aceita imagens de até 5 MB; o limite do servidor fica um pouco acima disso.
 builder.Services.Configure<FormOptions>(options =>
 {
-    options.MultipartBodyLengthLimit = 6 * 1024 * 1024; // 6 MB
+    options.MultipartBodyLengthLimit = limiteUploadBytes;
 });
 
 // ---------------------------------------------------------------------------------------------
@@ -85,6 +120,26 @@ if (!builder.Environment.IsDevelopment() &&
         "A conexão do banco aponta para localhost, mas em produção o PostgreSQL é externo. " +
         "No Render, defina a variável ConnectionStrings__DefaultConnection com a Internal Database URL " +
         "do banco (aba Environment do Web Service) e faça um novo deploy.");
+}
+
+// ---------------------------------------------------------------------------------------------
+// 2.1) Configurações obrigatórias em produção
+// A aplicação para na subida se faltar segredo ou endereço público. É melhor ver o erro no log
+// do deploy do que descobrir depois que o site está no ar com proteção incompleta.
+// NENHUM valor é impresso: as mensagens falam só o nome da variável.
+// ---------------------------------------------------------------------------------------------
+if (!builder.Environment.IsDevelopment())
+{
+    var chaveContas = builder.Configuration["Contas:ChaveCriptografia"];
+    if (string.IsNullOrWhiteSpace(chaveContas) || chaveContas.Length < 16)
+    {
+        throw new InvalidOperationException(
+            "Contas:ChaveCriptografia ausente ou curta demais (mínimo 16 caracteres). " +
+            "Defina Contas__ChaveCriptografia no ambiente e faça um novo deploy.");
+    }
+
+    var enderecoPublico = builder.Configuration["Site:BaseUrl"] ?? builder.Configuration["SiteUrl"];
+    SiteUrlService.ValidarBaseUrl(enderecoPublico);
 }
 
 builder.Services.AddDbContext<AppDbContext>(options =>
@@ -129,6 +184,32 @@ builder.Services.AddAuthentication(options =>
         OnMessageReceived = ctx =>
         {
             ctx.Token = ctx.Request.Cookies["access_token"];
+            return Task.CompletedTask;
+        },
+
+        // Antes, uma página restrita respondia 401 em branco. Agora o visitante é levado
+        // ao login. Para chamadas /api mantemos o 401, que é o comportamento esperado por
+        // clientes que não são navegadores.
+        OnChallenge = ctx =>
+        {
+            // Cancela a resposta 401 padrão do JwtBearer para montarmos o redirecionamento.
+            ctx.HandleResponse();
+
+            if (ctx.Response.HasStarted) return Task.CompletedTask;
+
+            if (ctx.Request.Path.StartsWithSegments("/api"))
+            {
+                ctx.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                return Task.CompletedTask;
+            }
+
+            var destino = $"{ctx.Request.Path}{ctx.Request.QueryString}";
+            var urlLogin = destino is "/" or ""
+                ? "/Account/Login"
+                : QueryHelpers.AddQueryString("/Account/Login", "returnUrl", destino);
+
+            ctx.Response.StatusCode = StatusCodes.Status302Found;
+            ctx.Response.Headers.Location = urlLogin;
             return Task.CompletedTask;
         }
     };
@@ -220,7 +301,7 @@ var forwardedOptions = new ForwardedHeadersOptions
     ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
 };
 forwardedOptions.KnownProxies.Clear();
-forwardedOptions.KnownNetworks.Clear();
+forwardedOptions.KnownIPNetworks.Clear(); // API atual; KnownNetworks está obsoleto no .NET 10.
 
 if (app.Environment.IsDevelopment())
 {

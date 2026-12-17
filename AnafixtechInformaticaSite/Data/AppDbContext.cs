@@ -1,10 +1,12 @@
 ﻿using AnafixtechInformaticaSite.Models; // as classes (entidades) que viram tabelas
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;    // DbContext, DbSet e ModelConfigurationBuilder
 
 namespace AnafixtechInformaticaSite.Data
 {
     // O "AppDbContext" é a ponte entre o C# e o PostgreSQL: cada DbSet abaixo vira uma tabela.
-    public class AppDbContext : DbContext
+    // IDataProtectionKeyContext permite guardar as chaves do anti-forgery no banco.
+    public class AppDbContext : DbContext, IDataProtectionKeyContext
     {
         // Recebe as opções (string de conexão etc.) configuradas no Program.cs e repassa ao DbContext.
         public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
@@ -29,6 +31,7 @@ namespace AnafixtechInformaticaSite.Data
         public DbSet<Notification> Notifications { get; set; }              // notificações do painel
         public DbSet<ServiceRequest> ServiceRequests { get; set; }          // solicitações públicas do site
         public DbSet<CompanyAccount> CompanyAccounts { get; set; }          // contas e assinaturas da empresa
+        public DbSet<DataProtectionKey> DataProtectionKeys { get; set; }    // chaves do anti-forgery/cookies
 
         // Regras gerais aplicadas a TODAS as propriedades de um tipo, em todas as tabelas.
         protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
