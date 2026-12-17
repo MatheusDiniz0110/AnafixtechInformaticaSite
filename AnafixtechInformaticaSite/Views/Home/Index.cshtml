@@ -3,6 +3,17 @@
     ViewData["Description"] = "Conserto de computador e notebook em Anápolis (GO). Diagnóstico na bancada, orçamento antes do reparo, backup e recuperação de dados. Garantia de 90 dias no serviço.";
 
     var zap = "https://wa.me/5562998877833?text=" + Uri.EscapeDataString("Olá! Preciso de um orçamento para meu equipamento.");
+    string Whats(string mensagem) => "https://wa.me/5562998877833?text=" + Uri.EscapeDataString(mensagem);
+
+    // Atalhos do topo: cada problema abre o WhatsApp com a mensagem já escrita.
+    var problemas = new (string Rotulo, string Mensagem)[]
+    {
+        ("Não liga", "Olá! Meu computador/notebook não liga. Podem avaliar?"),
+        ("Está lento ou travando", "Olá! Meu computador/notebook está lento ou travando. Podem avaliar?"),
+        ("Formatar ou instalar Windows", "Olá! Quero formatar ou instalar o Windows no meu equipamento. Qual o valor?"),
+        ("Backup ou recuperar arquivos", "Olá! Preciso fazer backup ou recuperar arquivos do meu equipamento."),
+        ("Tela, teclado ou peça", "Olá! Meu equipamento está com problema na tela, no teclado ou em alguma peça."),
+    };
 
     var urlSite = $"{Context.Request.Scheme}://{Context.Request.Host}";
     var dadosEstruturados = new Dictionary<string, object?>
@@ -56,21 +67,36 @@
         </p>
     </div>
 
-    <aside class="ficha" aria-labelledby="ficha-titulo">
-        <span class="ficha__numero">Antes de trazer</span>
-        <h2 id="ficha-titulo">O que ajuda no atendimento</h2>
-        <ul>
-            <li>Faça backup dos arquivos que não podem ser perdidos. Se não conseguir, avise no contato.</li>
-            <li>Traga o carregador. Em notebook, traga também a senha de acesso.</li>
-            <li>Anote quando o problema começou e o que aparece na tela.</li>
-            <li>Se puder, envie uma foto do equipamento pelo formulário.</li>
+    <aside class="atalhos" aria-labelledby="atalhos-titulo">
+        <span class="atalhos__rotulo">Orçamento pelo WhatsApp</span>
+        <h2 id="atalhos-titulo">Qual é o problema?</h2>
+        <p>Escolha uma opção e a mensagem já vai escrita.</p>
+        <ul class="atalhos__lista">
+            @foreach (var problema in problemas)
+            {
+                <li>
+                    <a href="@Whats(problema.Mensagem)" target="_blank" rel="noopener noreferrer">
+                        @problema.Rotulo
+                        <svg aria-hidden="true"><use href="#icone-seta"></use></svg>
+                    </a>
+                </li>
+            }
+            <li>
+                <a class="atalhos__outro" asp-controller="ServiceRequest" asp-action="Create">
+                    Outro problema: descrever no formulário
+                    <svg aria-hidden="true"><use href="#icone-seta"></use></svg>
+                </a>
+            </li>
         </ul>
-        <a class="ficha__link" asp-controller="ServiceRequest" asp-action="Create">
-            Abrir solicitação
-            <svg aria-hidden="true"><use href="#icone-seta"></use></svg>
-        </a>
     </aside>
 </section>
+
+<ul class="garantias" aria-label="Compromissos do atendimento">
+    <li><svg aria-hidden="true"><use href="#icone-check"></use></svg><span><strong>Orçamento antes do reparo</strong> Nada é feito sem a sua autorização.</span></li>
+    <li><svg aria-hidden="true"><use href="#icone-check"></use></svg><span><strong>90 dias de garantia</strong> Para o problema identificado no atendimento.</span></li>
+    <li><svg aria-hidden="true"><use href="#icone-relogio"></use></svg><span><strong>24 a 96 horas</strong> Prazo da maior parte dos serviços.</span></li>
+    <li><svg aria-hidden="true"><use href="#icone-mapa"></use></svg><span><strong>Busca e entrega</strong> Combinadas em Anápolis.</span></li>
+</ul>
 
 <section class="secao" id="servicos">
     <div class="secao__cabecalho">
@@ -91,10 +117,16 @@
                 <h3>Software e sistema</h3>
                 <p>Formatação e instalação do Windows ou Linux, Office, antivírus, drivers, correção de erros de inicialização e otimização.</p>
             </div>
-            <a class="grupo__link" asp-controller="Services" asp-action="Index" asp-route-categoria="Software">
-                Ver serviços
-                <svg aria-hidden="true"><use href="#icone-seta"></use></svg>
-            </a>
+            <div class="grupo__acoes">
+                <a class="grupo__link" asp-controller="Services" asp-action="Index" asp-route-categoria="Software">
+                    Ver serviços e preços
+                    <svg aria-hidden="true"><use href="#icone-seta"></use></svg>
+                </a>
+                <a class="link-whats" href="@Whats("Olá! Quero um orçamento de software e sistema (formatação, Windows, programas).")" target="_blank" rel="noopener noreferrer">
+                    <svg aria-hidden="true"><use href="#icone-whatsapp"></use></svg>
+                    Pedir orçamento
+                </a>
+            </div>
         </article>
 
         <article class="grupo">
@@ -103,10 +135,16 @@
                 <h3>Hardware e limpeza</h3>
                 <p>Limpeza interna, troca de pasta térmica, SSD, memória, fonte, cooler, teclado, tela e montagem de computador.</p>
             </div>
-            <a class="grupo__link" asp-controller="Services" asp-action="Index" asp-route-categoria="Hardware">
-                Ver serviços
-                <svg aria-hidden="true"><use href="#icone-seta"></use></svg>
-            </a>
+            <div class="grupo__acoes">
+                <a class="grupo__link" asp-controller="Services" asp-action="Index" asp-route-categoria="Hardware">
+                    Ver serviços e preços
+                    <svg aria-hidden="true"><use href="#icone-seta"></use></svg>
+                </a>
+                <a class="link-whats" href="@Whats("Olá! Quero um orçamento de hardware ou limpeza do meu equipamento.")" target="_blank" rel="noopener noreferrer">
+                    <svg aria-hidden="true"><use href="#icone-whatsapp"></use></svg>
+                    Pedir orçamento
+                </a>
+            </div>
         </article>
 
         <article class="grupo">
@@ -115,10 +153,16 @@
                 <h3>Backup e dados</h3>
                 <p>Backup de arquivos pessoais, rotina automática, clonagem de HD para SSD, migração do sistema e recuperação de arquivos apagados.</p>
             </div>
-            <a class="grupo__link" asp-controller="Services" asp-action="Index" asp-route-categoria="Dados">
-                Ver serviços
-                <svg aria-hidden="true"><use href="#icone-seta"></use></svg>
-            </a>
+            <div class="grupo__acoes">
+                <a class="grupo__link" asp-controller="Services" asp-action="Index" asp-route-categoria="Dados">
+                    Ver serviços e preços
+                    <svg aria-hidden="true"><use href="#icone-seta"></use></svg>
+                </a>
+                <a class="link-whats" href="@Whats("Olá! Quero um orçamento de backup ou recuperação de dados.")" target="_blank" rel="noopener noreferrer">
+                    <svg aria-hidden="true"><use href="#icone-whatsapp"></use></svg>
+                    Pedir orçamento
+                </a>
+            </div>
         </article>
     </div>
 
@@ -136,7 +180,23 @@
             A maior parte dos serviços fica pronta entre 24 e 96 horas.
             Quando é preciso esperar por uma peça, o prazo é informado antes de continuar.
         </p>
-        <a class="botao botao--linha botao--pequeno" asp-controller="ServiceRequest" asp-action="Create">Abrir solicitação</a>
+        <div class="secao__lateral-acoes">
+            <a class="botao botao--whats botao--pequeno" href="@zap" target="_blank" rel="noopener noreferrer">
+                <svg aria-hidden="true"><use href="#icone-whatsapp"></use></svg>
+                Começar pelo WhatsApp
+            </a>
+            <a class="botao botao--linha botao--pequeno" asp-controller="ServiceRequest" asp-action="Create">Abrir solicitação</a>
+        </div>
+
+        <details class="preparo">
+            <summary>O que ajuda no atendimento</summary>
+            <ul>
+                <li>Faça backup dos arquivos que não podem ser perdidos. Se não conseguir, avise no contato.</li>
+                <li>Traga o carregador. Em notebook, traga também a senha de acesso.</li>
+                <li>Anote quando o problema começou e o que aparece na tela.</li>
+                <li>Se puder, envie uma foto do equipamento pelo formulário.</li>
+            </ul>
+        </details>
     </div>
 
     <ol class="passos">
@@ -211,7 +271,13 @@
         <p>
             Se a sua dúvida não estiver aqui, chame no WhatsApp. Respondemos no horário de atendimento.
         </p>
-        <a class="botao botao--linha botao--pequeno" asp-controller="Home" asp-action="Forum">Ver todas as dúvidas</a>
+        <div class="secao__lateral-acoes">
+            <a class="botao botao--whats botao--pequeno" href="@Whats("Olá! Tenho uma dúvida antes de levar meu equipamento.")" target="_blank" rel="noopener noreferrer">
+                <svg aria-hidden="true"><use href="#icone-whatsapp"></use></svg>
+                Perguntar no WhatsApp
+            </a>
+            <a class="botao botao--linha botao--pequeno" asp-controller="Home" asp-action="Forum">Ver todas as dúvidas</a>
+        </div>
     </div>
 
     <div class="perguntas">
@@ -249,6 +315,9 @@
             Chamar no WhatsApp
         </a>
         <a class="botao botao--linha" asp-controller="ServiceRequest" asp-action="Create">Abrir solicitação</a>
-        <a class="chamada__telefone" href="tel:+5562998877833">(62) 99887-7833</a>
+        <a class="chamada__telefone" href="tel:+5562998877833">
+            <svg aria-hidden="true"><use href="#icone-telefone"></use></svg>
+            Ou ligue: (62) 99887-7833
+        </a>
     </div>
 </section>

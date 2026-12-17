@@ -64,7 +64,7 @@
 .catalogo__busca input:focus {
     outline: none;
     border-color: var(--marca);
-    box-shadow: 0 0 0 3px rgba(47, 125, 189, .18);
+    box-shadow: 0 0 0 3px rgba(28, 154, 211, .18);
 }
 
 .catalogo__filtros {
@@ -158,6 +158,40 @@
     font-size: .95rem;
     line-height: 1.55;
     color: var(--texto-suave);
+}
+
+.servico__lado {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: .5rem;
+    text-align: right;
+}
+
+.servico__lado .servico__acoes {
+    margin-top: 0;
+    gap: .8rem;
+}
+
+.servico__preco small {
+    display: block;
+    font-family: var(--fonte-texto);
+    font-size: .72rem;
+    font-weight: 600;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--texto-fraco);
+}
+
+.catalogo__ajuda {
+    margin-top: .4rem;
+    color: var(--cobre-claro);
+}
+
+.catalogo__aviso-acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .6rem;
 }
 
 .servico__preco {
@@ -275,5 +309,14 @@
 
     .servico__preco {
         font-size: 1.2rem;
+    }
+
+    .servico__lado {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: .5rem;
+        text-align: left;
     }
 }

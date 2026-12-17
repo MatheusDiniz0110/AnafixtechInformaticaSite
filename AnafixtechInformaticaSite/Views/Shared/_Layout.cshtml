@@ -12,7 +12,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@titulo | AnaFixTech Informática</title>
     <meta name="description" content="@descricao" />
-    <meta name="theme-color" content="#0f1417" />
+    <meta name="theme-color" content="#0a1b3d" />
     <link rel="icon" href="~/favicon.ico" />
     <link rel="canonical" href="@urlPagina" />
 
@@ -137,6 +137,18 @@
     <svg aria-hidden="true"><use href="#icone-whatsapp"></use></svg>
     <span>WhatsApp</span>
 </a>
+
+@* Celular: as duas ações principais ficam sempre ao alcance do polegar. *@
+<nav class="barra-acoes" aria-label="Contato rápido">
+    <a class="barra-acoes__whats" href="@zap" target="_blank" rel="noopener noreferrer">
+        <svg aria-hidden="true"><use href="#icone-whatsapp"></use></svg>
+        WhatsApp
+    </a>
+    <a class="barra-acoes__orcamento" asp-controller="ServiceRequest" asp-action="Create">Pedir orçamento</a>
+    <a class="barra-acoes__ligar" href="tel:+5562998877833" aria-label="Ligar para (62) 99887-7833">
+        <svg aria-hidden="true"><use href="#icone-telefone"></use></svg>
+    </a>
+</nav>
 
 <script src="~/lib/jquery/dist/jquery.min.js"></script>
 <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>

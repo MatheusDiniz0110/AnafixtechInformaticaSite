@@ -33,6 +33,10 @@
             São 26 serviços de software, hardware e dados. O valor ao lado é uma referência:
             o preço final sai depois do diagnóstico e você autoriza antes de qualquer reparo.
         </p>
+        <a class="link-whats catalogo__ajuda" href="https://wa.me/5562998877833?text=@Uri.EscapeDataString("Olá! Não sei qual serviço escolher. Posso descrever o problema?")" target="_blank" rel="noopener noreferrer">
+            <svg aria-hidden="true"><use href="#icone-whatsapp"></use></svg>
+            Não sabe qual serviço escolher? Descreva o problema no WhatsApp
+        </a>
     </header>
 
     @if (!servicos.Any())
@@ -84,9 +88,30 @@
                                     <h3>@servico.Title</h3>
                                     <p>@servico.Description</p>
                                 </div>
-                                <p class="servico__preco">
-                                    @(servico.Price > 0 ? Fmt.Money(servico.Price) : "Sob consulta")
-                                </p>
+                                <div class="servico__lado">
+                                    <p class="servico__preco">
+                                        @if (servico.Price > 0)
+                                        {
+                                            <small>valor de referência</small>
+                                            @Fmt.Money(servico.Price)
+                                        }
+                                        else
+                                        {
+                                            @:Sob consulta
+                                        }
+                                    </p>
+                                    <div class="servico__acoes">
+                                        <a class="botao botao--pequeno"
+                                           asp-controller="ServiceRequest" asp-action="Create" asp-route-serviceId="@servico.Id">
+                                            Pedir orçamento
+                                        </a>
+                                        <a class="link-whats" href="@LinkWhatsApp(servico)" target="_blank" rel="noopener noreferrer"
+                                           aria-label="Chamar no WhatsApp sobre @servico.Title">
+                                            <svg aria-hidden="true"><use href="#icone-whatsapp"></use></svg>
+                                            WhatsApp
+                                        </a>
+                                    </div>
+                                </div>
                             </div>
 
                             <details class="servico__detalhe">
@@ -94,16 +119,6 @@
                                 <div class="servico__detalhe-corpo">
                                     <p>@detalhe.Inclui</p>
                                     <p class="servico__prazo"><strong>Prazo:</strong> @detalhe.Prazo</p>
-                                    <div class="servico__acoes">
-                                        <a class="botao botao--pequeno"
-                                           asp-controller="ServiceRequest" asp-action="Create" asp-route-serviceId="@servico.Id">
-                                            Pedir orçamento
-                                        </a>
-                                        <a class="link-whats" href="@LinkWhatsApp(servico)" target="_blank" rel="noopener noreferrer">
-                                            <svg aria-hidden="true"><use href="#icone-whatsapp"></use></svg>
-                                            Chamar no WhatsApp
-                                        </a>
-                                    </div>
                                 </div>
                             </details>
                         </article>
@@ -123,7 +138,13 @@
             O valor do catálogo serve para você ter uma ideia. No diagnóstico, verificamos o estado do equipamento
             e informamos o preço final antes de começar. Se a peça necessária não estiver disponível, avisamos o prazo.
         </p>
-        <a class="botao botao--linha botao--pequeno" asp-controller="ServiceRequest" asp-action="Create">Descrever meu problema</a>
+        <div class="catalogo__aviso-acoes">
+            <a class="botao botao--pequeno" asp-controller="ServiceRequest" asp-action="Create">Descrever meu problema</a>
+            <a class="botao botao--whats botao--pequeno" href="https://wa.me/5562998877833?text=@Uri.EscapeDataString("Olá! Preciso de um orçamento para meu equipamento.")" target="_blank" rel="noopener noreferrer">
+                <svg aria-hidden="true"><use href="#icone-whatsapp"></use></svg>
+                Chamar no WhatsApp
+            </a>
+        </div>
     </aside>
 </div>
 

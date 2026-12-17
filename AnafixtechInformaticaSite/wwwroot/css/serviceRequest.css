@@ -119,7 +119,7 @@
 .sr-input:focus {
     outline: none;
     border-color: var(--marca);
-    box-shadow: 0 0 0 3px rgba(47, 125, 189, .18);
+    box-shadow: 0 0 0 3px rgba(28, 154, 211, .18);
 }
 
 .sr-input::placeholder {
@@ -405,7 +405,7 @@
 
 .sr-status--blue {
     color: var(--azul-claro);
-    background: rgba(47, 125, 189, .16);
+    background: rgba(28, 154, 211, .16);
     border-color: rgba(47, 125, 189, .45);
 }
 

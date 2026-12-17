@@ -1,29 +1,32 @@
 /* =====================================================================
    AnaFixTech Informática — base visual do site público.
-   Paleta: grafite, azul da marca (do logo) e cobre como cor de apoio.
-   Os nomes --azul/--azul-claro são mantidos porque a dashboard usa
-   essas variáveis em dashboard.css.
+   Paleta da identidade 2026: noite #0A1B3D, azul profundo #083B8F,
+   azul tecnológico #1C9AD3 e ciano #29B6F6 (o "Fix") como destaque.
+   As variáveis --cobre/--cobre-claro continuam com esse nome porque
+   todas as folhas de estilo públicas as usam; agora guardam o ciano.
    ===================================================================== */
 
 :root {
-    --bg-base: #0f1417;
-    --bg-elevado: #161c20;
-    --bg-input: #1b2328;
-    --borda: #2b353b;
-    --borda-forte: #3a464d;
+    --bg-base: #0a1b3d;
+    --bg-elevado: #0f2550;
+    --bg-input: #13305f;
+    --borda: #1f3b6e;
+    --borda-forte: #2c4f8a;
 
-    --texto-principal: #ece7dd;
-    --texto-suave: #a7afab;
-    --texto-fraco: #78837e;
+    --texto-principal: #f2f6fc;
+    --texto-suave: #b4c3dc;
+    --texto-fraco: #8197bb;
 
-    --azul: #2f7dbd;
-    --azul-claro: #78aed6;
-    --marca: #2f7dbd;
-    --marca-escura: #1f5b8c;
-    --cobre: #c98a3c;
-    --cobre-claro: #e0b072;
-    --sucesso: #6aa37c;
-    --erro: #d97b6f;
+    --azul: #1c9ad3;
+    --azul-claro: #7fd0f7;
+    --marca: #1c9ad3;
+    --marca-escura: #083b8f;
+    --cobre: #29b6f6;
+    --cobre-claro: #7fd0f7;
+    --whats: #1f8f55;
+    --whats-escuro: #187344;
+    --sucesso: #5fbf8a;
+    --erro: #f08a7e;
 
     --largura: 1120px;
     --raio: 4px;
@@ -43,6 +46,11 @@ html,
 body {
     background-color: var(--bg-base);
     color: var(--texto-principal);
+}
+
+body {
+    background-image: radial-gradient(ellipse 70% 45% at 85% 0%, rgba(28, 154, 211, .16), transparent 70%);
+    background-repeat: no-repeat;
 }
 
 body {
@@ -110,7 +118,7 @@ a:hover {
 
 ::selection {
     background: var(--cobre);
-    color: #17110a;
+    color: #0a1b3d;
 }
 
 :focus-visible {
@@ -259,6 +267,7 @@ a:hover {
 }
 
 .menu-principal .nav-link {
+    white-space: nowrap;
     padding: .55rem .65rem;
     font-size: .96rem;
     font-weight: 600;
@@ -322,13 +331,13 @@ a:hover {
 }
 
 .botao--whats {
-    background: #247a4d;
-    border-color: #247a4d;
+    background: var(--whats);
+    border-color: var(--whats);
 }
 
 .botao--whats:hover {
-    background: #1b6040;
-    border-color: #1b6040;
+    background: var(--whats-escuro);
+    border-color: var(--whats-escuro);
 }
 
 .botao--linha {
@@ -385,7 +394,7 @@ a:hover {
     color: var(--texto-principal);
     background-color: var(--bg-input);
     border-color: var(--marca);
-    box-shadow: 0 0 0 3px rgba(47, 125, 189, .2);
+    box-shadow: 0 0 0 3px rgba(28, 154, 211, .2);
 }
 
 .form-control::placeholder {
@@ -534,21 +543,89 @@ a:hover {
     font-weight: 700;
     color: #fff;
     text-decoration: none;
-    background: #247a4d;
-    border: 1px solid #2d8f5b;
+    background: var(--whats);
+    border: 1px solid var(--whats);
     border-radius: var(--raio);
     box-shadow: 0 6px 20px rgba(0, 0, 0, .35);
 }
 
 .whats-fixo:hover {
     color: #fff;
-    background: #1b6040;
+    background: var(--whats-escuro);
     text-decoration: none;
 }
 
 .whats-fixo svg {
     width: 19px;
     height: 19px;
+}
+
+/* ---------- Barra de ações no celular ---------- */
+
+.barra-acoes {
+    display: none;
+}
+
+@media (max-width: 640px) {
+    body {
+        padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .whats-fixo {
+        display: none !important;
+    }
+
+    .barra-acoes {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 1040;
+        display: grid;
+        grid-template-columns: 1fr 1fr 52px;
+        gap: .5rem;
+        padding: .55rem .75rem calc(.55rem + env(safe-area-inset-bottom, 0px));
+        background: rgba(6, 18, 42, .97);
+        border-top: 1px solid var(--borda-forte);
+        box-shadow: 0 -6px 24px rgba(0, 0, 0, .35);
+    }
+
+    .barra-acoes a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: .4rem;
+        min-height: 46px;
+        font-size: .95rem;
+        font-weight: 700;
+        text-decoration: none;
+        border-radius: var(--raio);
+    }
+
+    .barra-acoes svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    .barra-acoes__whats {
+        color: #fff;
+        background: var(--whats);
+    }
+
+    .barra-acoes__orcamento {
+        color: var(--bg-base);
+        background: var(--cobre);
+    }
+
+    .barra-acoes__ligar {
+        color: var(--texto-principal);
+        border: 1px solid var(--borda-forte);
+    }
+
+    .barra-acoes a:hover {
+        color: inherit;
+        filter: brightness(1.08);
+    }
 }
 
 /* ---------- Rodapé ---------- */
@@ -584,6 +661,17 @@ footer a {
 }
 
 /* ---------- Responsivo ---------- */
+
+@media (min-width: 992px) and (max-width: 1199px) {
+    .topo__telefone {
+        display: none;
+    }
+
+    .menu-principal .nav-link {
+        padding: .55rem .45rem;
+        font-size: .92rem;
+    }
+}
 
 @media (max-width: 991px) {
     .navbar-collapse {

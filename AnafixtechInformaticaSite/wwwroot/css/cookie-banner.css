@@ -12,9 +12,9 @@
     right: 0;
     bottom: 0;
     left: 0;
-    z-index: 1000;
+    z-index: 1050;
     padding: 1rem 20px calc(1rem + env(safe-area-inset-bottom, 0px));
-    background: rgba(9, 12, 15, .96);
+    background: rgba(6, 18, 42, .97);
     border-top: 1px solid var(--borda-forte, #3a464d);
     box-shadow: 0 -8px 30px rgba(0, 0, 0, .35);
     color: var(--texto-principal);
@@ -76,7 +76,7 @@
 }
 
 .cookie-btn--primario {
-    color: #11161a;
+    color: #0a1b3d;
     background: var(--cobre-claro, #e0b072);
     border-color: var(--cobre-claro, #e0b072);
 }
